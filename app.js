@@ -6,6 +6,24 @@ window.addEventListener('load', () => {
   }, 1400);
 });
 
+// ── Collab video cards: only play while on screen (mobile browsers refuse
+// to autoplay many <video> elements at once, falling back to a static
+// poster + play icon) ──
+const collabVideos = document.querySelectorAll('.collab-video');
+if (collabVideos.length) {
+  const videoObserver = new IntersectionObserver((els) => {
+    els.forEach(el => {
+      const video = el.target;
+      if (el.isIntersecting) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+  }, { threshold: 0.25 });
+  collabVideos.forEach(video => videoObserver.observe(video));
+}
+
 // ── Scroll reveal (per-section entrances) ──
 const observer = new IntersectionObserver((els) => {
   els.forEach(el => { if (el.isIntersecting) { el.target.classList.add('visible'); observer.unobserve(el.target); } });
